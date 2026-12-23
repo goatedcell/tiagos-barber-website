@@ -12,6 +12,8 @@ const todayISO = () => {
 
 function App() {
   const [slots, setSlots] = useState([]);
+  const [session, setSession] = useState(null);
+  const [passwordRecovery, setPasswordRecovery] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState(null);
   const [service, setService] = useState(SERVICES[0]);
   const [customer, setCustomer] = useState({ name: "", email: "" });
