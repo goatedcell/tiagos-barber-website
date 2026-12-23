@@ -180,7 +180,7 @@ function App() {
         </section>
 
         <section className="booking-section" id="booking">
-          <div className="section-heading"><div><div className="eyebrow">RÉSERVATION EN LIGNE</div><h2>BOOK YOUR <em>CUT.</em></h2></div><p>Les créneaux affichés sont ceux ouverts par Tiago.<br/>Un créneau réservé disparaît automatiquement.</p></div>
+  <div className="section-heading"><div><div className="eyebrow">RÉSERVATION EN LIGNE</div><h2>RÉSERVE TA <em>COUPE.</em></h2></div><p>Les créneaux affichés sont ceux ouverts par Tiago.<br/>Un créneau réservé disparaît automatiquement.</p></div>
           {!isSupabaseConfigured && <div className="setup-notice">APERÇU DU SITE — Les réservations seront activées après la configuration de Supabase.</div>}
           <div className="booking-layout">
             <div className="availability-panel">
