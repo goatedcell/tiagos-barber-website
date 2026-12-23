@@ -210,7 +210,8 @@ function App() {
           <div className="admin-box bookings-box"><h3><CalendarDays size={18}/> Réservations reçues ({bookings.length})</h3>{bookings.length===0 ? <p className="muted">Aucune réservation pour le moment.</p> : bookings.map(b=><div className="booking-row" key={b.id}><div><strong>{b.customer_name}</strong><span>{b.customer_email}</span></div><div><strong>{b.service}</strong><span>{b.availability_slots?.slot_date} · {b.availability_slots?.start_time?.slice(0,5)}</span></div></div>)}</div>
           {adminMessage && <p className="admin-message">{adminMessage}</p>}
         </>}
-      </div></div>}
+       </div></div>}
+      </main>
     </div>
   );
 }
