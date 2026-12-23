@@ -171,13 +171,7 @@ function App() {
 
         <section className="ticker"><span>COUPES SOIGNÉES</span><b>✳</b><span>DÉGRADÉS PRÉCIS</span><b>✳</b><span>BONNE AMBIANCE</span><b>✳</b><span>TON STYLE</span></section>
 
-        <section className="section services-section" id="services">
-         <div className="section-heading"><div><div className="eyebrow">NOS PRESTATIONS</div><h2>CHOISIS TON <em>STYLE.</em></h2></div><p>Chaque rendez-vous dure 45 minutes.<br/>Choisis ta prestation lors de la réservation.</p></div>
-            {SERVICES.map((item, i) => <button key={item} className={`service-card ${service === item ? "service-selected" : ""}`} onClick={() => { setService(item); document.querySelector("#booking")?.scrollIntoView({ behavior: "smooth" }); }}>
-              <span className="service-number">0{i+1}</span><Scissors size={25}/><h3>{item}</h3><span className="service-duration">45 MIN <ArrowUpRight size={14}/></span>
-            </button>)}
-          </div>
-        </section>
+       <section className="section services-section" id="services"><div className="section-heading"><div><div className="eyebrow">NOS PRESTATIONS</div><h2>CHOISIS TON <em>STYLE.</em></h2></div><p>Chaque rendez-vous dure 45 minutes.<br/>Choisis ta prestation lors de la réservation.</p></div>{SERVICES.map((item, i) => <button key={item} className={`service-card ${service === item ? "service-selected" : ""}`} onClick={() => { setService(item); document.querySelector("#booking")?.scrollIntoView({ behavior: "smooth" }); }}><span className="service-number">0{i+1}</span><Scissors size={25}/><h3>{item}</h3><span className="service-duration">45 MIN <ArrowUpRight size={14}/></span></button>)}</section>
 
         <section className="booking-section" id="booking">
   <div className="section-heading"><div><div className="eyebrow">RÉSERVATION EN LIGNE</div><h2>RÉSERVE TA <em>COUPE.</em></h2></div><p>Les créneaux affichés sont ceux ouverts par Tiago.<br/>Un créneau réservé disparaît automatiquement.</p></div>
