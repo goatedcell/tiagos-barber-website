@@ -53,7 +53,7 @@ const [newPassword, setNewPassword] = useState("");
     loadSlots();
     if (!supabase) return;
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, current) => setSession(current));
+    const { data: listener } = supabase.auth.onAuthStateChange((event, current) => { setSession(current); if (event === "PASSWORD_RECOVERY") setPasswordRecovery(true); });
     return () => listener.subscription.unsubscribe();
   }, []);
 
@@ -96,7 +96,18 @@ const [newPassword, setNewPassword] = useState("");
     const { error } = await supabase.auth.signInWithPassword({ email: adminEmail, password: adminPassword });
     if (error) setAdminMessage("Connexion impossible : vérifie l'adresse et le mot de passe.");
   }
-
+async function updatePassword(event) {
+  event.preventDefault();
+  setAdminMessage("");
+  if (newPassword.length < 8) { setAdminMessage("Le mot de passe doit contenir au moins 8 caractères."); return; }
+  const { error } = await supabase.auth.updateUser({ password: newPassword });
+  if (error) { setAdminMessage("Impossible de modifier le mot de passe : " + error.message); return; }
+  setPasswordRecovery(false);
+  setNewPassword("");
+  setAdminMessage("Mot de passe modifié avec succès ! Tu peux maintenant te connecter.");
+  await supabase.auth.signOut();
+  setSession(null);
+}
   async function logout() {
     await supabase?.auth.signOut();
     setSession(null); setBookings([]); setAdminSlots([]);
@@ -202,7 +213,7 @@ const [newPassword, setNewPassword] = useState("");
       <button className="admin-trigger" onClick={() => { setAdminOpen(true); setAdminMessage(""); }} aria-label="Espace administrateur"><LockKeyhole size={15}/></button>
       {adminOpen && <div className="modal-backdrop" onClick={() => setAdminOpen(false)}><div className="admin-modal" onClick={e => e.stopPropagation()}>
         <button className="modal-close" onClick={() => setAdminOpen(false)}><X/></button>
-        {!session ? <><div className="eyebrow">ACCÈS PRIVÉ</div><h2>ESPACE <em>TIAGO.</em></h2><p className="muted">Connecte-toi pour gérer tes disponibilités et tes rendez-vous.</p>
+   {passwordRecovery ? <><div className="eyebrow">RÉINITIALISATION</div><h2>NOUVEAU <em>MOT DE PASSE.</em></h2><p className="muted">Choisis ton nouveau mot de passe pour accéder à ton espace administrateur.</p><form onSubmit={updatePassword} className="admin-login"><label>Nouveau mot de passe<input type="password" required minLength={8} value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder="8 caractères minimum"/></label><button className="button button-red">Enregistrer le mot de passe</button></form>{adminMessage && <p className="admin-message">{adminMessage}</p>}</> : !session ? <><div className="eyebrow">ACCÈS PRIVÉ</div><h2>ESPACE <em>TIAGO.</em></h2><p className="muted">Connecte-toi pour gérer tes disponibilités et tes rendez-vous.</p>
           <form onSubmit={login} className="admin-login"><label>E-mail administrateur<input type="email" required value={adminEmail} onChange={e=>setAdminEmail(e.target.value)}/></label><label>Mot de passe<input type="password" required value={adminPassword} onChange={e=>setAdminPassword(e.target.value)}/></label><button className="button button-red">Se connecter <LockKeyhole size={16}/></button></form>
           {adminMessage && <p className="admin-message">{adminMessage}</p>}
         </> : <><div className="admin-heading"><div><div className="eyebrow">TABLEAU DE BORD</div><h2>BIENVENUE, <em>TIAGO.</em></h2></div><button className="logout-button" onClick={logout}><LogOut size={15}/> Déconnexion</button></div>
