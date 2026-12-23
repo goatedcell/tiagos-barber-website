@@ -54,7 +54,7 @@ function App() {
     loadSlots();
     if (!supabase) return;
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data: listener } = supabase.auth.onAuthStateChange((event, current) => { setSession(current); if (event === "PASSWORD_RECOVERY") setPasswordRecovery(true); });
+    const { data: listener } = supabase.auth.onAuthStateChange((event, current) => { setSession(current); if (event === "PASSWORD_RECOVERY") { setPasswordRecovery(true); setAdminOpen(true); } });
     return () => listener.subscription.unsubscribe();
   }, []);
 
@@ -97,7 +97,23 @@ function App() {
     const { error } = await supabase.auth.signInWithPassword({ email: adminEmail, password: adminPassword });
     if (error) setAdminMessage("Connexion impossible : vérifie l'adresse et le mot de passe.");
   }
-async function updatePassword(event) {
+  
+async function sendPasswordRecovery() {
+  setAdminMessage("");
+  if (!supabase) return;
+  if (!adminEmail) {
+    setAdminMessage("Entre d'abord ton adresse e-mail.");
+    return;
+  }
+  
+  const { error } = await supabase.auth.resetPasswordForEmail(adminEmail, {
+    redirectTo: window.location.origin
+  });
+  if (error) setAdminMessage("Erreur : " + error.message);
+  else setAdminMessage("E-mail de récupération envoyé ! Vérifie ta boîte mail.");
+}
+  
+  async function updatePassword(event) {
   event.preventDefault();
   setAdminMessage("");
   if (newPassword.length < 8) { setAdminMessage("Le mot de passe doit contenir au moins 8 caractères."); return; }
@@ -215,8 +231,10 @@ async function updatePassword(event) {
       {adminOpen && <div className="modal-backdrop" onClick={() => setAdminOpen(false)}><div className="admin-modal" onClick={e => e.stopPropagation()}>
         <button className="modal-close" onClick={() => setAdminOpen(false)}><X/></button>
    {passwordRecovery ? <><div className="eyebrow">RÉINITIALISATION</div><h2>NOUVEAU <em>MOT DE PASSE.</em></h2><p className="muted">Choisis ton nouveau mot de passe pour accéder à ton espace administrateur.</p><form onSubmit={updatePassword} className="admin-login"><label>Nouveau mot de passe<input type="password" required minLength={8} value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder="8 caractères minimum"/></label><button className="button button-red">Enregistrer le mot de passe</button></form>{adminMessage && <p className="admin-message">{adminMessage}</p>}</> : !session ? <><div className="eyebrow">ACCÈS PRIVÉ</div><h2>ESPACE <em>TIAGO.</em></h2><p className="muted">Connecte-toi pour gérer tes disponibilités et tes rendez-vous.</p>
-          <form onSubmit={login} className="admin-login"><label>E-mail administrateur<input type="email" required value={adminEmail} onChange={e=>setAdminEmail(e.target.value)}/></label><label>Mot de passe<input type="password" required value={adminPassword} onChange={e=>setAdminPassword(e.target.value)}/></label><button className="button button-red">Se connecter <LockKeyhole size={16}/></button></form>
-          {adminMessage && <p className="admin-message">{adminMessage}</p>}
+          <form onSubmit={login} className="admin-login"><label>E-mail administrateur<input type="email" required value={adminEmail} onChange={e=>setAdminEmail(e.target.value)}/></label><label>Mot de passe<input type="password" required value={adminPassword} onChange={e=>setAdminPassword(e.target.value)}/></label><button className="button button-red">Se connecter <LockKeyhole size={16}/></button>
+     </form>
+     <button type="button" className="text-link" onClick={sendPasswordRecovery}>Mot de passe oublié ?</button>
+{adminMessage && <p className="admin-message">{adminMessage}</p>}
         </> : <><div className="admin-heading"><div><div className="eyebrow">TABLEAU DE BORD</div><h2>BIENVENUE, <em>TIAGO.</em></h2></div><button className="logout-button" onClick={logout}><LogOut size={15}/> Déconnexion</button></div>
           <div className="admin-columns"><form className="admin-box" onSubmit={addAvailability}><h3><Plus size={18}/> Ajouter des disponibilités</h3><p className="muted">Les créneaux sont automatiquement découpés en périodes de 45 minutes.</p><label>Date<input type="date" min={todayISO()} required value={newDate} onChange={e=>setNewDate(e.target.value)}/></label><div className="time-row"><label>De<input type="time" required value={fromTime} onChange={e=>setFromTime(e.target.value)}/></label><label>À<input type="time" required value={toTime} onChange={e=>setToTime(e.target.value)}/></label></div><button className="button button-red">Publier les créneaux <Plus size={16}/></button></form>
           <div className="admin-box"><h3><CalendarDays size={18}/> Prochains créneaux</h3>{adminSlots.length===0 ? <p className="muted">Aucun créneau à afficher.</p> : adminSlots.map(slot=><div className="admin-list-row" key={slot.id}><span>{dateLabel(slot.slot_date)} · {slot.start_time.slice(0,5)}</span><span className={slot.is_booked?"booked-label":"free-label"}>{slot.is_booked?"Réservé":"Libre"}</span>{!slot.is_booked && <button onClick={()=>deleteSlot(slot.id)} title="Supprimer"><Trash2 size={15}/></button>}</div>)}</div></div>
