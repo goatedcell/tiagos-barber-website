@@ -1,0 +1,219 @@
+import { useEffect, useMemo, useState } from "react";
+import { supabase, isSupabaseConfigured } from "./lib/supabase";
+import { Scissors, CalendarDays, Clock3, MapPin, Instagram, Menu, X, LockKeyhole, LogOut, Plus, Trash2, ArrowUpRight, CheckCircle2 } from "lucide-react";
+
+const SERVICES = ["Coupe homme", "Dégradé / Fade", "Taper", "Coupe + barbe"];
+const DURATION_MINUTES = 45;
+const dateLabel = (value) => new Date(`${value}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+const todayISO = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+};
+
+function App() {
+  const [slots, setSlots] = useState([]);
+  const [selectedSlot, setSelectedSlot] = useState(null);
+  const [service, setService] = useState(SERVICES[0]);
+  const [customer, setCustomer] = useState({ name: "", email: "" });
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
+  const [session, setSession] = useState(null);
+  const [adminEmail, setAdminEmail] = useState("");
+  const [adminPassword, setAdminPassword] = useState("");
+  const [adminMessage, setAdminMessage] = useState("");
+  const [bookings, setBookings] = useState([]);
+  const [adminSlots, setAdminSlots] = useState([]);
+  const [newDate, setNewDate] = useState(todayISO());
+  const [fromTime, setFromTime] = useState("09:00");
+  const [toTime, setToTime] = useState("12:00");
+  const [mobileMenu, setMobileMenu] = useState(false);
+
+  async function loadSlots() {
+    if (!supabase) return;
+    const { data, error } = await supabase.from("availability_slots")
+      .select("id, slot_date, start_time, end_time")
+      .eq("is_booked", false).gte("slot_date", todayISO())
+      .order("slot_date").order("start_time");
+    if (!error) setSlots(data || []);
+  }
+
+  async function loadAdminData() {
+    if (!supabase || !session) return;
+    const [s, b] = await Promise.all([
+      supabase.from("availability_slots").select("*").gte("slot_date", todayISO()).order("slot_date").order("start_time"),
+      supabase.from("bookings").select("id, customer_name, customer_email, service, created_at, availability_slots(slot_date,start_time)").order("created_at", { ascending: false })
+    ]);
+    if (!s.error) setAdminSlots(s.data || []);
+    if (!b.error) setBookings(b.data || []);
+  }
+
+  useEffect(() => {
+    loadSlots();
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, current) => setSession(current));
+    return () => listener.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => { if (session) loadAdminData(); }, [session]);
+
+  const groupedSlots = useMemo(() => {
+    const groups = {};
+    slots.forEach((slot) => (groups[slot.slot_date] ||= []).push(slot));
+    return groups;
+  }, [slots]);
+
+  async function reserve(event) {
+    event.preventDefault();
+    if (!selectedSlot) return;
+    if (!supabase) {
+      setMessage("Le site est en mode aperçu. La réservation sera activée après la connexion de la base de données.");
+      return;
+    }
+    setBusy(true); setMessage("");
+    const { data, error } = await supabase.rpc("book_slot", {
+      p_slot_id: selectedSlot.id,
+      p_customer_name: customer.name.trim(),
+      p_customer_email: customer.email.trim(),
+      p_service: service
+    });
+    setBusy(false);
+    if (error) {
+      setMessage(error.message.includes("already") ? "Ce créneau vient d'être réservé. Choisis-en un autre." : "Impossible de réserver pour le moment. Réessaie.");
+      await loadSlots();
+      return;
+    }
+    setMessage("Demande de réservation confirmée ! Un e-mail de confirmation sera activé lors de la configuration des notifications.");
+    setSelectedSlot(null); setCustomer({ name: "", email: "" });
+    await loadSlots();
+  }
+
+  async function login(event) {
+    event.preventDefault(); setAdminMessage("");
+    if (!supabase) { setAdminMessage("Connecte d'abord Supabase en suivant le guide README."); return; }
+    const { error } = await supabase.auth.signInWithPassword({ email: adminEmail, password: adminPassword });
+    if (error) setAdminMessage("Connexion impossible : vérifie l'adresse et le mot de passe.");
+  }
+
+  async function logout() {
+    await supabase?.auth.signOut();
+    setSession(null); setBookings([]); setAdminSlots([]);
+  }
+
+  async function addAvailability(event) {
+    event.preventDefault(); setAdminMessage("");
+    if (!supabase || !session) return;
+    const start = fromTime.split(":").map(Number);
+    const end = toTime.split(":").map(Number);
+    let cursor = start[0] * 60 + start[1];
+    const finish = end[0] * 60 + end[1];
+    if (finish <= cursor) { setAdminMessage("L'heure de fin doit être après l'heure de début."); return; }
+    const rows = [];
+    while (cursor + DURATION_MINUTES <= finish) {
+      const h = String(Math.floor(cursor / 60)).padStart(2, "0");
+      const m = String(cursor % 60).padStart(2, "0");
+      const endMins = cursor + DURATION_MINUTES;
+      rows.push({ slot_date: newDate, start_time: `${h}:${m}:00`, end_time: `${String(Math.floor(endMins/60)).padStart(2,"0")}:${String(endMins%60).padStart(2,"0")}:00` });
+      cursor += DURATION_MINUTES;
+    }
+    if (!rows.length) { setAdminMessage("Cette plage est trop courte : il faut au moins 45 minutes."); return; }
+    const { error } = await supabase.from("availability_slots").insert(rows);
+    if (error) setAdminMessage("Création impossible. Vérifie que ces créneaux n'existent pas déjà.");
+    else { setAdminMessage(`${rows.length} créneau(x) ajouté(s).`); await loadAdminData(); await loadSlots(); }
+  }
+
+  async function deleteSlot(id) {
+    const { error } = await supabase.from("availability_slots").delete().eq("id", id).eq("is_booked", false);
+    if (error) setAdminMessage("Impossible de supprimer ce créneau.");
+    else { await loadAdminData(); await loadSlots(); }
+  }
+
+  return (
+    <div className="app-shell">
+      <header className="topbar">
+        <a className="brand" href="#home"><span className="brand-mark"><Scissors size={21}/></span><span>TIAGO'S <small>AM KELLER HAIRCUTS</small></span></a>
+        <button className="mobile-toggle" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Menu">{mobileMenu ? <X/> : <Menu/>}</button>
+        <nav className={mobileMenu ? "nav nav-open" : "nav"}>
+          <a href="#services" onClick={() => setMobileMenu(false)}>Prestations</a>
+          <a href="#booking" onClick={() => setMobileMenu(false)}>Réservation</a>
+          <a href="#location" onClick={() => setMobileMenu(false)}>Localisation</a>
+          <button className="nav-book" onClick={() => { document.querySelector("#booking")?.scrollIntoView({ behavior: "smooth" }); setMobileMenu(false); }}>Réserver <ArrowUpRight size={15}/></button>
+        </nav>
+      </header>
+
+      <main>
+        <section className="hero" id="home">
+          <div className="hero-content">
+            <div className="eyebrow"><span/> BARBER SHOP · BOUS, LUXEMBOURG</div>
+            <h1>YOUR STYLE.<br/><em>YOUR RULES.</em></h1>
+            <p>Fresh cuts. Clean fades. Une coupe nette, un style qui te ressemble.</p>
+            <div className="hero-actions">
+              <button className="button button-red" onClick={() => document.querySelector("#booking")?.scrollIntoView({ behavior: "smooth" })}>Prendre rendez-vous <ArrowUpRight size={17}/></button>
+              <a className="text-link" href="https://www.tiktok.com/@tiago.6.07_" target="_blank" rel="noreferrer">Voir le TikTok <ArrowUpRight size={15}/></a>
+            </div>
+            <div className="hero-meta"><span><Clock3 size={15}/> Rendez-vous de 45 min</span><span><MapPin size={15}/> Bous, près de Remich</span></div>
+          </div>
+          <div className="hero-art" aria-label="Illustration barber shop">
+            <div className="art-ring ring-one"/><div className="art-ring ring-two"/>
+            <div className="art-card"><Scissors size={76} strokeWidth={1}/><span>EST. TIAGO'S</span><strong>BARBER<br/>CULTURE</strong><small>BOUS · LUXEMBOURG</small></div>
+            <div className="art-stamp">45 MIN<br/>PER CUT</div>
+          </div>
+        </section>
+
+        <section className="ticker"><span>FRESH CUTS</span><b>✳</b><span>CLEAN FADES</span><b>✳</b><span>GOOD VIBES</span><b>✳</b><span>YOUR STYLE</span></section>
+
+        <section className="section services-section" id="services">
+          <div className="section-heading"><div><div className="eyebrow">LE MENU</div><h2>CHOOSE YOUR <em>LOOK.</em></h2></div><p>Chaque rendez-vous dure 45 minutes.<br/>Choisis ta prestation lors de la réservation.</p></div>
+          <div className="service-grid">
+            {SERVICES.map((item, i) => <button key={item} className={`service-card ${service === item ? "service-selected" : ""}`} onClick={() => { setService(item); document.querySelector("#booking")?.scrollIntoView({ behavior: "smooth" }); }}>
+              <span className="service-number">0{i+1}</span><Scissors size={25}/><h3>{item}</h3><span className="service-duration">45 MIN <ArrowUpRight size={14}/></span>
+            </button>)}
+          </div>
+        </section>
+
+        <section className="booking-section" id="booking">
+          <div className="section-heading"><div><div className="eyebrow">RÉSERVATION EN LIGNE</div><h2>BOOK YOUR <em>CUT.</em></h2></div><p>Les créneaux affichés sont ceux ouverts par Tiago.<br/>Un créneau réservé disparaît automatiquement.</p></div>
+          {!isSupabaseConfigured && <div className="setup-notice">APERÇU DU SITE — Les réservations seront activées après la configuration de Supabase.</div>}
+          <div className="booking-layout">
+            <div className="availability-panel">
+              <div className="panel-title"><CalendarDays/><div><h3>Disponibilités</h3><p>Choisis un créneau libre</p></div></div>
+              {Object.keys(groupedSlots).length === 0 ? <div className="empty-state"><CalendarDays size={30}/><strong>Aucun créneau publié pour le moment</strong><span>Reviens bientôt : Tiago ajoutera ses prochaines disponibilités.</span></div> :
+                Object.entries(groupedSlots).map(([date, daySlots]) => <div className="day-group" key={date}><h4>{dateLabel(date)}</h4><div className="slot-list">{daySlots.map(slot => <button key={slot.id} onClick={() => setSelectedSlot(slot)} className={`slot-button ${selectedSlot?.id === slot.id ? "slot-active" : ""}`}>{slot.start_time.slice(0,5)}</button>)}</div></div>)}
+            </div>
+            <form className="booking-form" onSubmit={reserve}>
+              <div className="panel-title"><Scissors/><div><h3>Tes informations</h3><p>Quelques détails et c'est réservé</p></div></div>
+              <label>Prestation<select value={service} onChange={e => setService(e.target.value)}>{SERVICES.map(s => <option key={s}>{s}</option>)}</select></label>
+              <label>Nom et prénom<input required minLength="2" value={customer.name} onChange={e => setCustomer({...customer, name:e.target.value})} placeholder="Ex. Alex Martin"/></label>
+              <label>Adresse e-mail<input required type="email" value={customer.email} onChange={e => setCustomer({...customer, email:e.target.value})} placeholder="alex@email.com"/></label>
+              <div className="selected-summary"><span>TON CRÉNEAU</span><strong>{selectedSlot ? `${dateLabel(selectedSlot.slot_date)} · ${selectedSlot.start_time.slice(0,5)}` : "Sélectionne une heure à gauche"}</strong><small>Durée : 45 minutes</small></div>
+              <button className="button button-red submit-button" disabled={!selectedSlot || busy}>{busy ? "Réservation..." : "Confirmer le rendez-vous"} <ArrowUpRight size={17}/></button>
+              {message && <div className="form-message"><CheckCircle2 size={17}/>{message}</div>}
+              <small className="privacy-note">Tes coordonnées servent uniquement à gérer ton rendez-vous et à te contacter en cas de changement.</small>
+            </form>
+          </div>
+        </section>
+
+        <section className="location-section" id="location"><div><div className="eyebrow">NOUS TROUVER</div><h2>SEE YOU <em>SOON.</em></h2><p>Tiago's am Keller Haircuts<br/>Bous, près de Remich · Luxembourg</p></div><a className="button button-outline" href="https://www.google.com/maps/search/?api=1&query=Bous+Luxembourg" target="_blank" rel="noreferrer"><MapPin size={17}/> Ouvrir Google Maps <ArrowUpRight size={15}/></a></section>
+      </main>
+
+      <footer className="footer"><a className="brand" href="#home"><span className="brand-mark"><Scissors size={18}/></span><span>TIAGO'S <small>AM KELLER HAIRCUTS</small></span></a><span>© {new Date().getFullYear()} Tiago's am Keller Haircuts</span><a href="https://www.tiktok.com/@tiago.6.07_" target="_blank" rel="noreferrer">@tiago.6.07_ ↗</a></footer>
+
+      <button className="admin-trigger" onClick={() => { setAdminOpen(true); setAdminMessage(""); }} aria-label="Espace administrateur"><LockKeyhole size={15}/></button>
+      {adminOpen && <div className="modal-backdrop" onClick={() => setAdminOpen(false)}><div className="admin-modal" onClick={e => e.stopPropagation()}>
+        <button className="modal-close" onClick={() => setAdminOpen(false)}><X/></button>
+        {!session ? <><div className="eyebrow">ACCÈS PRIVÉ</div><h2>ESPACE <em>TIAGO.</em></h2><p className="muted">Connecte-toi pour gérer tes disponibilités et tes rendez-vous.</p>
+          <form onSubmit={login} className="admin-login"><label>E-mail administrateur<input type="email" required value={adminEmail} onChange={e=>setAdminEmail(e.target.value)}/></label><label>Mot de passe<input type="password" required value={adminPassword} onChange={e=>setAdminPassword(e.target.value)}/></label><button className="button button-red">Se connecter <LockKeyhole size={16}/></button></form>
+          {adminMessage && <p className="admin-message">{adminMessage}</p>}
+        </> : <><div className="admin-heading"><div><div className="eyebrow">TABLEAU DE BORD</div><h2>HELLO, <em>TIAGO.</em></h2></div><button className="logout-button" onClick={logout}><LogOut size={15}/> Déconnexion</button></div>
+          <div className="admin-columns"><form className="admin-box" onSubmit={addAvailability}><h3><Plus size={18}/> Ajouter des disponibilités</h3><p className="muted">Les créneaux sont automatiquement découpés en périodes de 45 minutes.</p><label>Date<input type="date" min={todayISO()} required value={newDate} onChange={e=>setNewDate(e.target.value)}/></label><div className="time-row"><label>De<input type="time" required value={fromTime} onChange={e=>setFromTime(e.target.value)}/></label><label>À<input type="time" required value={toTime} onChange={e=>setToTime(e.target.value)}/></label></div><button className="button button-red">Publier les créneaux <Plus size={16}/></button></form>
+          <div className="admin-box"><h3><CalendarDays size={18}/> Prochains créneaux</h3>{adminSlots.length===0 ? <p className="muted">Aucun créneau à afficher.</p> : adminSlots.map(slot=><div className="admin-list-row" key={slot.id}><span>{dateLabel(slot.slot_date)} · {slot.start_time.slice(0,5)}</span><span className={slot.is_booked?"booked-label":"free-label"}>{slot.is_booked?"Réservé":"Libre"}</span>{!slot.is_booked && <button onClick={()=>deleteSlot(slot.id)} title="Supprimer"><Trash2 size={15}/></button>}</div>)}</div></div>
+          <div className="admin-box bookings-box"><h3><CalendarDays size={18}/> Réservations reçues ({bookings.length})</h3>{bookings.length===0 ? <p className="muted">Aucune réservation pour le moment.</p> : bookings.map(b=><div className="booking-row" key={b.id}><div><strong>{b.customer_name}</strong><span>{b.customer_email}</span></div><div><strong>{b.service}</strong><span>{b.availability_slots?.slot_date} · {b.availability_slots?.start_time?.slice(0,5)}</span></div></div>)}</div>
+          {adminMessage && <p className="admin-message">{adminMessage}</p>}
+        </>}
+      </div></div>}
+    </div>
+  );
+}
+
+export default App;
