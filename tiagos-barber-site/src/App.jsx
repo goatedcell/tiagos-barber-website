@@ -148,7 +148,10 @@ async function sendPasswordRecovery() {
     }
     if (!rows.length) { setAdminMessage("Cette plage est trop courte : il faut au moins 45 minutes."); return; }
     const { error } = await supabase.from("availability_slots").insert(rows);
-    if (error) setAdminMessage("Création impossible. Vérifie que ces créneaux n'existent pas déjà.");
+if (error) {
+  setAdminMessage("Erreur Supabase : " + error.message);
+  return;
+}
     else { setAdminMessage(`${rows.length} créneau(x) ajouté(s).`); await loadAdminData(); await loadSlots(); }
   }
 
