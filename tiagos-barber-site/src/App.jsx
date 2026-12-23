@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { supabase, isSupabaseConfigured } from "./lib/supabase";
 import { Scissors, CalendarDays, Clock3, MapPin, Instagram, Menu, X, LockKeyhole, LogOut, Plus, Trash2, ArrowUpRight, CheckCircle2 } from "lucide-react";
 
