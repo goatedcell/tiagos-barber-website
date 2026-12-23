@@ -20,8 +20,7 @@ function App() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
-  const [passwordRecovery, setPasswordRecovery] = useState(false);
-const [newPassword, setNewPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
   const [adminEmail, setAdminEmail] = useState("");
   const [adminPassword, setAdminPassword] = useState("");
   const [adminMessage, setAdminMessage] = useState("");
