@@ -172,8 +172,7 @@ function App() {
         <section className="ticker"><span>FRESH CUTS</span><b>✳</b><span>CLEAN FADES</span><b>✳</b><span>GOOD VIBES</span><b>✳</b><span>YOUR STYLE</span></section>
 
         <section className="section services-section" id="services">
-          <div className="section-heading"><div><div className="eyebrow">LE MENU</div><h2>CHOOSE YOUR <em>LOOK.</em></h2></div><p>Chaque rendez-vous dure 45 minutes.<br/>Choisis ta prestation lors de la réservation.</p></div>
-          <div className="service-grid">
+         <div className="section-heading"><div><div className="eyebrow">NOS PRESTATIONS</div><h2>CHOISIS TON <em>STYLE.</em></h2></div><p>Chaque rendez-vous dure 45 minutes.<br/>Choisis ta prestation lors de la réservation.</p></div>
             {SERVICES.map((item, i) => <button key={item} className={`service-card ${service === item ? "service-selected" : ""}`} onClick={() => { setService(item); document.querySelector("#booking")?.scrollIntoView({ behavior: "smooth" }); }}>
               <span className="service-number">0{i+1}</span><Scissors size={25}/><h3>{item}</h3><span className="service-duration">45 MIN <ArrowUpRight size={14}/></span>
             </button>)}
