@@ -144,21 +144,29 @@ function App() {
 
       <main>
         <section className="hero" id="home">
-          <div className="hero-content">
-            <div className="eyebrow"><span/> BARBER SHOP · BOUS, LUXEMBOURG</div>
-            <h1>YOUR STYLE.<br/><em>YOUR RULES.</em></h1>
-            <p>Fresh cuts. Clean fades. Une coupe nette, un style qui te ressemble.</p>
-            <div className="hero-actions">
-              <button className="button button-red" onClick={() => document.querySelector("#booking")?.scrollIntoView({ behavior: "smooth" })}>Prendre rendez-vous <ArrowUpRight size={17}/></button>
-              <a className="text-link" href="https://www.tiktok.com/@tiago.6.07_" target="_blank" rel="noreferrer">Voir le TikTok <ArrowUpRight size={15}/></a>
-            </div>
-            <div className="hero-meta"><span><Clock3 size={15}/> Rendez-vous de 45 min</span><span><MapPin size={15}/> Bous, près de Remich</span></div>
-          </div>
-          <div className="hero-art" aria-label="Illustration barber shop">
-            <div className="art-ring ring-one"/><div className="art-ring ring-two"/>
-            <div className="art-card"><Scissors size={76} strokeWidth={1}/><span>EST. TIAGO'S</span><strong>BARBER<br/>CULTURE</strong><small>BOUS · LUXEMBOURG</small></div>
-            <div className="art-stamp">45 MIN<br/>PER CUT</div>
-          </div>
+  <div className="hero-content">
+    <div className="eyebrow"><span/> BARBIER · BOUS, LUXEMBOURG</div>
+    <h1>TON STYLE.<br/><em>TA SIGNATURE.</em></h1>
+    <p>Des coupes soignées, des dégradés précis et un style qui te ressemble.</p>
+    <div className="hero-actions">
+      <button className="button button-red" onClick={() => document.querySelector("#booking")?.scrollIntoView({ behavior: "smooth" })}>
+        Prendre rendez-vous <ArrowUpRight size={17}/>
+      </button>
+      <a className="text-link" href="https://www.tiktok.com/@tiago.6.07_" target="_blank" rel="noreferrer">
+        Découvrir mon travail <ArrowUpRight size={15}/>
+      </a>
+    </div>
+    <div className="hero-meta">
+      <span><Clock3 size={15}/> Rendez-vous de 45 min</span>
+      <span><MapPin size={15}/> Bous, près de Remich</span>
+    </div>
+  </div>
+  <div className="hero-photo" aria-label="Ambiance du salon de coiffure">
+    <div className="photo-caption">
+      <span>TIAGO'S AM KELLER</span>
+      <strong>L'ART DE LA COUPE.</strong>
+    </div>
+  </div>
         </section>
 
         <section className="ticker"><span>FRESH CUTS</span><b>✳</b><span>CLEAN FADES</span><b>✳</b><span>GOOD VIBES</span><b>✳</b><span>YOUR STYLE</span></section>
