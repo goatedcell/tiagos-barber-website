@@ -169,7 +169,7 @@ function App() {
   </div>
         </section>
 
-        <section className="ticker"><span>FRESH CUTS</span><b>✳</b><span>CLEAN FADES</span><b>✳</b><span>GOOD VIBES</span><b>✳</b><span>YOUR STYLE</span></section>
+        <section className="ticker"><span>COUPES SOIGNÉES</span><b>✳</b><span>DÉGRADÉS PRÉCIS</span><b>✳</b><span>BONNE AMBIANCE</span><b>✳</b><span>TON STYLE</span></section>
 
         <section className="section services-section" id="services">
          <div className="section-heading"><div><div className="eyebrow">NOS PRESTATIONS</div><h2>CHOISIS TON <em>STYLE.</em></h2></div><p>Chaque rendez-vous dure 45 minutes.<br/>Choisis ta prestation lors de la réservation.</p></div>
