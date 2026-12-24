@@ -4,7 +4,7 @@ import { Scissors, CalendarDays, Clock3, MapPin, Instagram, Menu, X, LockKeyhole
 import emailjs from "@emailjs/browser";
 
 const SERVICES = ["Coupe homme", "Dégradé / Fade", "Taper", "Coupe divers"];
-const DURATION_MINUTES = 60;
+const DURATION_MINUTES = 45;
 const SERVICE_PRICE = 15;
 const dateLabel = (value) => new Date(`${value}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
 const todayISO = () => {
@@ -211,7 +211,7 @@ async function sendPasswordRecovery() {
       rows.push({ slot_date: newDate, start_time: `${h}:${m}:00`, end_time: `${String(Math.floor(endMins/60)).padStart(2,"0")}:${String(endMins%60).padStart(2,"0")}:00` });
       cursor += DURATION_MINUTES;
     }
-if (!rows.length) { setAdminMessage("Cette plage est trop courte : il faut au moins 60 minutes."); return; }
+if (!rows.length) { setAdminMessage("Cette plage est trop courte : il faut au moins 45 minutes."); return; }
     const { error } = await supabase.from("availability_slots").insert(rows);
 if (error) {
   setAdminMessage("Erreur Supabase : " + error.message);
@@ -238,7 +238,7 @@ async function deleteSlot(id) {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <a className="brand" href="#home"><span className="brand-mark"><Scissors size={21}/></span><span>TIAGO'S <small>AM KELLER HAIRCUTS</small></span></a>
+<a className="brand" href="#home"><span className="brand-mark"><Scissors size={21}/></span><span>TLD.Cutz</span></a>
         <button className="mobile-toggle" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Menu">{mobileMenu ? <X/> : <Menu/>}</button>
         <nav className={mobileMenu ? "nav nav-open" : "nav"}>
           <a href="#services" onClick={() => setMobileMenu(false)}>Prestations</a>
@@ -263,13 +263,13 @@ async function deleteSlot(id) {
       </a>
     </div>
     <div className="hero-meta">
-      <span><Clock3 size={15}/> Rendez-vous de 60 min</span>
+      <span><Clock3 size={15}/> Rendez-vous de 45 min</span>
       <span><MapPin size={15}/> Bous, près de Remich</span>
     </div>
   </div>
   <div className="hero-photo" aria-label="Ambiance du salon de coiffure">
     <div className="photo-caption">
-      <span>TIAGO'S AM KELLER</span>
+      <span>TLD.Cutz</span>
       <strong>L'ART DE LA COUPE.</strong>
     </div>
   </div>
@@ -277,7 +277,7 @@ async function deleteSlot(id) {
 
         <section className="ticker"><span>COUPES SOIGNÉES</span><b>✳</b><span>DÉGRADÉS PRÉCIS</span><b>✳</b><span>BONNE AMBIANCE</span><b>✳</b><span>TON STYLE</span></section>
 
-       <section className="section services-section" id="services"><div className="section-heading"><div><div className="eyebrow">NOS PRESTATIONS</div><h2>CHOISIS TON <em>STYLE.</em></h2></div><p>Chaque rendez-vous dure 60 minutes.<br/>Choisis ta prestation lors de la réservation.</p></div>{SERVICES.map((item, i) => <button key={item} className={`service-card ${service === item ? "service-selected" : ""}`} onClick={() => { setService(item); document.querySelector("#booking")?.scrollIntoView({ behavior: "smooth" }); }}><span className="service-number">0{i+1}</span><Scissors size={25}/><h3>{item}</h3><span className="service-duration">15 € · 60 MIN <ArrowUpRight size={14}/></span></button>)}</section>
+       <section className="section services-section" id="services"><div className="section-heading"><div><div className="eyebrow">NOS PRESTATIONS</div><h2>CHOISIS TON <em>STYLE.</em></h2></div><p>Chaque rendez-vous dure 45 minutes.<br/>Choisis ta prestation lors de la réservation.</p></div>{SERVICES.map((item, i) => <button key={item} className={`service-card ${service === item ? "service-selected" : ""}`} onClick={() => { setService(item); document.querySelector("#booking")?.scrollIntoView({ behavior: "smooth" }); }}><span className="service-number">0{i+1}</span><Scissors size={25}/><h3>{item}</h3><span className="service-duration">15 € · 45 MIN <ArrowUpRight size={14}/></span></button>)}</section>
 
         <section className="booking-section" id="booking">
   <div className="section-heading"><div><div className="eyebrow">RÉSERVATION EN LIGNE</div><h2>RÉSERVE TA <em>COUPE.</em></h2></div><p>Les créneaux affichés sont ceux ouverts par Tiago.<br/>Un créneau réservé disparaît automatiquement.</p></div>
@@ -296,7 +296,7 @@ async function deleteSlot(id) {
              <div className="selected-summary">
   <span>TON CRÉNEAU</span>
   <strong>{selectedSlot ? `${dateLabel(selectedSlot.slot_date)} · ${selectedSlot.start_time.slice(0,5)}` : "Sélectionne une heure à gauche"}</strong>
-  <small>Durée : 60 minutes</small>
+  <small>Durée : 45 minutes</small>
   <small>Prix : {SERVICE_PRICE} €</small>
 </div>
               <button className="button button-red submit-button" disabled={!selectedSlot || busy}>{busy ? "Réservation..." : "Confirmer le rendez-vous"} <ArrowUpRight size={17}/></button>
@@ -307,7 +307,7 @@ async function deleteSlot(id) {
         </section>
 <section className="location-section" id="location"><div><div className="eyebrow">NOUS TROUVER</div><h2>À TRÈS <em>BIENTÔT.</em></h2><p>Tiago's am Keller Haircuts<br/>Bous, près de Remich · Luxembourg</p></div><a className="button button-outline" href="https://www.google.com/maps/search/?api=1&query=Bous+Luxembourg" target="_blank" rel="noreferrer"><MapPin size={17}/> Voir l'itinéraire <ArrowUpRight size={15}/></a></section>
 
-      <footer className="footer"><a className="brand" href="#home"><span className="brand-mark"><Scissors size={18}/></span><span>TIAGO'S <small>AM KELLER HAIRCUTS</small></span></a><span>© {new Date().getFullYear()} Tiago's am Keller Haircuts</span><a href="https://www.tiktok.com/@tiago.6.07_" target="_blank" rel="noreferrer">@tiago.6.07_ ↗</a></footer>
+      <footer className="footer"><a className="brand" href="#home"><span className="brand-mark"><Scissors size={18}/></span><span>TLD.Cutz</span></a><span>© {new Date().getFullYear()} TLD.Cutz</span><a href="https://www.tiktok.com/@tiago.6.07_" target="_blank" rel="noreferrer">@tiago.6.07_ ↗</a></footer>
 
       <button className="admin-trigger" onClick={() => { setAdminOpen(true); setAdminMessage(""); }} aria-label="Espace administrateur"><LockKeyhole size={15}/></button>
       {adminOpen && <div className="modal-backdrop" onClick={() => setAdminOpen(false)}><div className="admin-modal" onClick={e => e.stopPropagation()}>
@@ -318,7 +318,7 @@ async function deleteSlot(id) {
      <button type="button" className="text-link" onClick={sendPasswordRecovery}>Mot de passe oublié ?</button>
 {adminMessage && <p className="admin-message">{adminMessage}</p>}
         </> : <><div className="admin-heading"><div><div className="eyebrow">TABLEAU DE BORD</div><h2>BIENVENUE, <em>TIAGO.</em></h2></div><button className="logout-button" onClick={logout}><LogOut size={15}/> Déconnexion</button></div>
-          <div className="admin-columns"><form className="admin-box" onSubmit={addAvailability}><h3><Plus size={18}/> Ajouter des disponibilités</h3><p className="muted">Les créneaux sont automatiquement découpés en périodes de 60 minutes.</p><label>Date<input type="date" min={todayISO()} required value={newDate} onChange={e=>setNewDate(e.target.value)}/></label><div className="time-row"><label>De<input type="time" required value={fromTime} onChange={e=>setFromTime(e.target.value)}/></label><label>À<input type="time" required value={toTime} onChange={e=>setToTime(e.target.value)}/></label></div><button className="button button-red">Publier les créneaux <Plus size={16}/></button></form>
+          <div className="admin-columns"><form className="admin-box" onSubmit={addAvailability}><h3><Plus size={18}/> Ajouter des disponibilités</h3><p className="muted">Les créneaux sont automatiquement découpés en périodes de 45 minutes.</p><label>Date<input type="date" min={todayISO()} required value={newDate} onChange={e=>setNewDate(e.target.value)}/></label><div className="time-row"><label>De<input type="time" required value={fromTime} onChange={e=>setFromTime(e.target.value)}/></label><label>À<input type="time" required value={toTime} onChange={e=>setToTime(e.target.value)}/></label></div><button className="button button-red">Publier les créneaux <Plus size={16}/></button></form>
           <div className="admin-box"><h3><CalendarDays size={18}/> Prochains créneaux</h3>{adminSlots.length===0 ? <p className="muted">Aucun créneau à afficher.</p> : adminSlots.map(slot=><div className="admin-list-row" key={slot.id}><span>{dateLabel(slot.slot_date)} · {slot.start_time.slice(0,5)}</span><span className={slot.is_booked?"booked-label":"free-label"}>{slot.is_booked?"Réservé":"Libre"}</span><button onClick={()=>deleteSlot(slot.id)} title="Supprimer"><Trash2 size={15}/></button></div>)}</div></div>
 <div className="admin-box bookings-box">
   <h3><CalendarDays size={18}/> Réservations reçues ({bookings.length})</h3>
