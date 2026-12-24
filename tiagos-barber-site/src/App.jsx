@@ -3,8 +3,8 @@ import { supabase, isSupabaseConfigured } from "./lib/supabase";
 import { Scissors, CalendarDays, Clock3, MapPin, Instagram, Menu, X, LockKeyhole, LogOut, Plus, Trash2, ArrowUpRight, CheckCircle2 } from "lucide-react";
 import emailjs from "@emailjs/browser";
 
-const SERVICES = ["Coupe homme", "Dégradé / Fade", "Taper", "Coupe + barbe"];
-const DURATION_MINUTES = 45;
+const SERVICES = ["Coupe homme", "Dégradé / Fade", "Taper", "Coupe Divers"];
+const DURATION_MINUTES = 60;
 const dateLabel = (value) => new Date(`${value}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
 const todayISO = () => {
   const d = new Date();
