@@ -305,7 +305,7 @@ async function deleteSlot(id) {
             </form>
           </div>
         </section>
-<section className="location-section" id="location"><div><div className="eyebrow">NOUS TROUVER</div><h2>À TRÈS <em>BIENTÔT.</em></h2><p>Tiago's am Keller Haircuts<br/>Bous, près de Remich · Luxembourg</p></div><a className="button button-outline" href="https://www.google.com/maps/search/?api=1&query=Bous+Luxembourg" target="_blank" rel="noreferrer"><MapPin size={17}/> Voir l'itinéraire <ArrowUpRight size={15}/></a></section>
+<section className="location-section" id="location"><div><div className="eyebrow">NOUS TROUVER</div><h2>À TRÈS <em>BIENTÔT.</em></h2><p>TLD.Cutz<br/>Bous, près de Remich · Luxembourg</p></div><a className="button button-outline" href="https://www.google.com/maps/search/?api=1&query=Bous+Luxembourg" target="_blank" rel="noreferrer"><MapPin size={17}/> Voir l'itinéraire <ArrowUpRight size={15}/></a></section>
 
       <footer className="footer"><a className="brand" href="#home"><span className="brand-mark"><Scissors size={18}/></span><span>TLD.Cutz</span></a><span>© {new Date().getFullYear()} TLD.Cutz</span><a href="https://www.tiktok.com/@tiago.6.07_" target="_blank" rel="noreferrer">@tiago.6.07_ ↗</a></footer>
 
