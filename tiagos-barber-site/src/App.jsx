@@ -67,50 +67,92 @@ function App() {
     return groups;
   }, [slots]);
 
-  async function reserve(event) {
-    event.preventDefault();
-    if (!selectedSlot) return;
-    if (!supabase) {
-      setMessage("Le site est en mode aperçu. La réservation sera activée après la connexion de la base de données.");
-      return;
-    }
-    setBusy(true); setMessage("");
-    const { data, error } = await supabase.rpc("book_slot", {
-      p_slot_id: selectedSlot.id,
-      p_customer_name: customer.name.trim(),
-      p_customer_email: customer.email.trim(),
-      p_service: service
-    });
-    setBusy(false);
-    if (error) {
-      setMessage(error.message.includes("already") ? "Ce créneau vient d'être réservé. Choisis-en un autre." : "Impossible de réserver pour le moment. Réessaie.");
-      await loadSlots();
-      return;
-    }
-  try {
-  await emailjs.send(
-    "service_tiago_gmail",
-    "template_nbt8pes",
-    {
-      to_email: "tiagobarberamkeller@gmail.com",
-      to_name: "Tiago",
-      customer_name: customer.name.trim(),
-      customer_email: customer.email.trim(),
-      service: service,
-      date: selectedSlot.slot_date,
-      time: selectedSlot.start_time.slice(0, 5)
-    },
-    "NqAlhJaTAozTsL3UO"
-  );
+async function reserve(event) {
+  event.preventDefault();
+  if (!selectedSlot) return;
 
-  setMessage("Réservation confirmée ! Tiago a été averti par e-mail.");
-} catch (emailError) {
-  setMessage("Erreur EmailJS : " + emailError.text);
-  console.error("Erreur EmailJS :", emailError);
-}
-    setSelectedSlot(null); setCustomer({ name: "", email: "" });
-    await loadSlots();
+  if (!supabase) {
+    setMessage("Le site est en mode aperçu.");
+    return;
   }
+
+  setBusy(true);
+  setMessage("");
+
+  const { error } = await supabase.rpc("book_slot", {
+    p_slot_id: selectedSlot.id,
+    p_customer_name: customer.name.trim(),
+    p_customer_email: customer.email.trim(),
+    p_service: service
+  });
+
+  if (error) {
+    setBusy(false);
+    setMessage(error.message.includes("already")
+      ? "Ce créneau vient d'être réservé. Choisis-en un autre."
+      : "Impossible de réserver pour le moment. Réessaie.");
+    await loadSlots();
+    return;
+  }
+
+  const emailData = {
+    customer_name: customer.name.trim(),
+    customer_email: customer.email.trim(),
+    service: service,
+    date: selectedSlot.slot_date,
+    time: selectedSlot.start_time.slice(0, 5)
+  };
+
+  let tiagoSent = false;
+  let clientSent = false;
+
+  try {
+    await emailjs.send(
+      "service_tiago_gmail",
+      "template_nbt8pes",
+      {
+        ...emailData,
+        to_email: "tiagobarberamkeller@gmail.com",
+        to_name: "Tiago"
+      },
+      "NqAlhJaTAozTsL3UO"
+    );
+    tiagoSent = true;
+  } catch (error) {
+    console.error("Erreur e-mail Tiago :", error);
+  }
+
+  try {
+    await emailjs.send(
+      "service_tiago_gmail",
+      "template_nbt8pes",
+      {
+        ...emailData,
+        to_email: customer.email.trim(),
+        to_name: customer.name.trim()
+      },
+      "NqAlhJaTAozTsL3UO"
+    );
+    clientSent = true;
+  } catch (error) {
+    console.error("Erreur e-mail client :", error);
+  }
+
+  if (tiagoSent && clientSent) {
+    setMessage("Réservation confirmée ! Tiago et toi avez reçu un e-mail.");
+  } else if (tiagoSent) {
+    setMessage("Réservation confirmée ! Tiago a reçu un e-mail, mais pas le client.");
+  } else if (clientSent) {
+    setMessage("Réservation confirmée ! Le client a reçu un e-mail, mais pas Tiago.");
+  } else {
+    setMessage("Réservation confirmée, mais les e-mails n'ont pas pu être envoyés.");
+  }
+
+  setBusy(false);
+  setSelectedSlot(null);
+  setCustomer({ name: "", email: "" });
+  await loadSlots();
+}
 
   async function login(event) {
     event.preventDefault(); setAdminMessage("");
