@@ -134,9 +134,10 @@ async function reserve(event) {
       "NqAlhJaTAozTsL3UO"
     );
     clientSent = true;
-  } catch (error) {
-    console.error("Erreur e-mail client :", error);
-  }
+ } catch (error) {
+  console.error("Erreur e-mail client :", error);
+  setMessage("Erreur e-mail client : " + (error.text || error.message));
+}
 
   if (tiagoSent && clientSent) {
     setMessage("Réservation confirmée ! Tiago et toi avez reçu un e-mail.");
