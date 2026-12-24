@@ -121,7 +121,7 @@ async function reserve(event) {
   } catch (error) {
     console.error("Erreur e-mail Tiago :", error);
   }
-
+console.log("ENVOI CLIENT : début");
   try {
     await emailjs.send(
       "service_tiago_gmail",
