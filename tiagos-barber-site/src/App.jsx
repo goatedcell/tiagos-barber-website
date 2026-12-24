@@ -105,7 +105,8 @@ function App() {
 
   setMessage("Réservation confirmée ! Tiago a été averti par e-mail.");
 } catch (emailError) {
-  setMessage("Réservation confirmée, mais l'e-mail n'a pas pu être envoyé.");
+  setMessage("Erreur EmailJS : " + emailError.text);
+  console.error("Erreur EmailJS :", emailError);
 }
     setSelectedSlot(null); setCustomer({ name: "", email: "" });
     await loadSlots();
