@@ -5,6 +5,7 @@ import emailjs from "@emailjs/browser";
 
 const SERVICES = ["Coupe homme", "Dégradé / Fade", "Taper", "Coupe Divers"];
 const DURATION_MINUTES = 60;
+const SERVICE_PRICE = 15;
 const dateLabel = (value) => new Date(`${value}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
 const todayISO = () => {
   const d = new Date();
