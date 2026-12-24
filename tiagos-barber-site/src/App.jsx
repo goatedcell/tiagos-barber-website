@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { supabase, isSupabaseConfigured } from "./lib/supabase";
 import { Scissors, CalendarDays, Clock3, MapPin, Instagram, Menu, X, LockKeyhole, LogOut, Plus, Trash2, ArrowUpRight, CheckCircle2 } from "lucide-react";
+import emailjs from "@emailjs/browser";
 
 const SERVICES = ["Coupe homme", "Dégradé / Fade", "Taper", "Coupe + barbe"];
 const DURATION_MINUTES = 45;
@@ -86,7 +87,26 @@ function App() {
       await loadSlots();
       return;
     }
-    setMessage("Demande de réservation confirmée ! Un e-mail de confirmation sera activé lors de la configuration des notifications.");
+  try {
+  await emailjs.send(
+    "service_tiago_gmail",
+    "template_nbt8pes",
+    {
+      to_email: "tiagobarberamkeller@gmail.com",
+      to_name: "Tiago",
+      customer_name: customer.name.trim(),
+      customer_email: customer.email.trim(),
+      service: service,
+      date: selectedSlot.slot_date,
+      time: selectedSlot.start_time.slice(0, 5)
+    },
+    "NqAlhJaTAozTsL3UO"
+  );
+
+  setMessage("Réservation confirmée ! Tiago a été averti par e-mail.");
+} catch (emailError) {
+  setMessage("Réservation confirmée, mais l'e-mail n'a pas pu être envoyé.");
+}
     setSelectedSlot(null); setCustomer({ name: "", email: "" });
     await loadSlots();
   }
