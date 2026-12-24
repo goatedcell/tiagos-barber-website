@@ -342,4 +342,12 @@ async function deleteSlot(id) {
       </div>
     ))
   )}
+  </div>
+</>
+</div></div>}
+</main>
 </div>
+);
+}
+
+export default App;
