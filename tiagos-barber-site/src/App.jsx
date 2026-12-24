@@ -125,7 +125,7 @@ async function reserve(event) {
   try {
     await emailjs.send(
       "service_tiago_gmail",
-      "template_nbt8pes",
+      "template_64r6heq",
       {
         ...emailData,
         to_email: customer.email.trim(),
