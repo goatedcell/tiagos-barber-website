@@ -3,7 +3,7 @@ import { supabase, isSupabaseConfigured } from "./lib/supabase";
 import { Scissors, CalendarDays, Clock3, MapPin, Instagram, Menu, X, LockKeyhole, LogOut, Plus, Trash2, ArrowUpRight, CheckCircle2 } from "lucide-react";
 import emailjs from "@emailjs/browser";
 
-const SERVICES = ["Coupe homme", "Dégradé / Fade", "Taper", "Coupe Divers"];
+const SERVICES = ["Coupe homme", "Dégradé / Fade", "Taper", "Coupe divers"];
 const DURATION_MINUTES = 60;
 const SERVICE_PRICE = 15;
 const dateLabel = (value) => new Date(`${value}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
@@ -46,7 +46,7 @@ function App() {
     if (!supabase || !session) return;
     const [s, b] = await Promise.all([
      supabase.from("availability_slots").select("*").order("slot_date").order("start_time"),
-      supabase.from("bookings").select("id, customer_name, customer_email, service, created_at, availability_slots(slot_date,start_time)").order("created_at", { ascending: false })
+   supabase.from("bookings").select("id, slot_id, customer_name, customer_email, service, created_at, availability_slots(slot_date,start_time)").order("created_at", { ascending: false })
     ]);
     if (!s.error) setAdminSlots(s.data || []);
     if (!b.error) setBookings(b.data || []);
@@ -318,10 +318,21 @@ async function deleteSlot(id) {
      <button type="button" className="text-link" onClick={sendPasswordRecovery}>Mot de passe oublié ?</button>
 {adminMessage && <p className="admin-message">{adminMessage}</p>}
         </> : <><div className="admin-heading"><div><div className="eyebrow">TABLEAU DE BORD</div><h2>BIENVENUE, <em>TIAGO.</em></h2></div><button className="logout-button" onClick={logout}><LogOut size={15}/> Déconnexion</button></div>
-          <div className="admin-columns"><form className="admin-box" onSubmit={addAvailability}><h3><Plus size={18}/> Ajouter des disponibilités</h3><p className="muted">Les créneaux sont automatiquement découpés en périodes de 45 minutes.</p><label>Date<input type="date" min={todayISO()} required value={newDate} onChange={e=>setNewDate(e.target.value)}/></label><div className="time-row"><label>De<input type="time" required value={fromTime} onChange={e=>setFromTime(e.target.value)}/></label><label>À<input type="time" required value={toTime} onChange={e=>setToTime(e.target.value)}/></label></div><button className="button button-red">Publier les créneaux <Plus size={16}/></button></form>
+          <div className="admin-columns"><form className="admin-box" onSubmit={addAvailability}><h3><Plus size={18}/> Ajouter des disponibilités</h3><p className="muted">Les créneaux sont automatiquement découpés en périodes de 60 minutes.</p><label>Date<input type="date" min={todayISO()} required value={newDate} onChange={e=>setNewDate(e.target.value)}/></label><div className="time-row"><label>De<input type="time" required value={fromTime} onChange={e=>setFromTime(e.target.value)}/></label><label>À<input type="time" required value={toTime} onChange={e=>setToTime(e.target.value)}/></label></div><button className="button button-red">Publier les créneaux <Plus size={16}/></button></form>
           <div className="admin-box"><h3><CalendarDays size={18}/> Prochains créneaux</h3>{adminSlots.length===0 ? <p className="muted">Aucun créneau à afficher.</p> : adminSlots.map(slot=><div className="admin-list-row" key={slot.id}><span>{dateLabel(slot.slot_date)} · {slot.start_time.slice(0,5)}</span><span className={slot.is_booked?"booked-label":"free-label"}>{slot.is_booked?"Réservé":"Libre"}</span><button onClick={()=>deleteSlot(slot.id)} title="Supprimer"><Trash2 size={15}/></button></div>)}</div></div>
-          <div className="admin-box bookings-box"><h3><CalendarDays size={18}/> Réservations reçues ({bookings.length})</h3>{bookings.length===0 ? <p className="muted">Aucune réservation pour le moment.</p> : bookings.map(b=><div className="booking-row" key={b.id}><div><strong>{b.customer_name}</strong><span>{b.customer_email}</span></div><div><strong>{b.service}</strong><span>{b.availability_slots?.slot_date} · {b.availability_slots?.start_time?.slice(0,5)}</span></div></div>)}</div>
-          {adminMessage && <p className="admin-message">{adminMessage}</p>}
+          <div className="admin-box bookings-box"><h3><CalendarDays size={18}/> Réservations reçues ({bookings.length})</h3>{bookings.length===0 ? <p className="muted">Aucune réservation pour le moment.</p> : bookings.map(b=><div className="booking-row" key={b.id}>
+  <div>
+    <strong>{b.customer_name}</strong>
+    <span>{b.customer_email}</span>
+  </div>
+  <div>
+    <strong>{b.service}</strong>
+    <span>{b.availability_slots?.slot_date} · {b.availability_slots?.start_time?.slice(0,5)}</span>
+  </div>
+  <button onClick={() => deleteSlot(b.slot_id)} title="Supprimer le rendez-vous">
+    <Trash2 size={15}/>
+  </button>
+</div>
         </>}
        </div></div>}
       </main>
